@@ -7,6 +7,7 @@ use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Pagination\SimplePagination;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Configuration\FrontendConfigurationManager;
+use TYPO3\CMS\Extbase\Http\ForwardResponse;
 use TYPO3\CMS\Extbase\Pagination\QueryResultPaginator;
 use TYPO3\CMS\Extbase\Persistence\Exception\IllegalObjectTypeException;
 use TYPO3\CMS\Extbase\Persistence\Exception\UnknownObjectException;
@@ -89,18 +90,17 @@ class GuestbookController extends AbstractController
      * @return ResponseInterface
      * @throws IllegalObjectTypeException
      */
-    public function declineAction(string $action_key): ResponseInterface
+    public function declineAction(string $action_key = ''): ResponseInterface
     {
         $entry = $this->entryRepository->findOneByActionKey($action_key);
 
         if ($entry === null) {
-            $this->forward('entryNotFound');
-        } else {
-
-            $this->entryRepository->remove($entry);
-            $persistenceManager = GeneralUtility::makeInstance(PersistenceManager::class);
-            $persistenceManager->persistAll();
+            return new ForwardResponse('entryNotFound');
         }
+
+        $this->entryRepository->remove($entry);
+        $persistenceManager = GeneralUtility::makeInstance(PersistenceManager::class);
+        $persistenceManager->persistAll();
 
         return $this->htmlResponse();
     }
@@ -112,18 +112,20 @@ class GuestbookController extends AbstractController
      * @throws IllegalObjectTypeException
      * @throws UnknownObjectException
      */
-    public function confirmAction(string $action_key): ResponseInterface
+    public function confirmAction(string $action_key = ''): ResponseInterface
     {
         $entry = $this->entryRepository->findOneByActionKey($action_key);
 
         if ($entry === null) {
-            $this->forward('entryNotFound');
-        } else {
-            $entry->setHidden(0);
-            $this->entryRepository->update($entry);
-            $persistenceManager = GeneralUtility::makeInstance(PersistenceManager::class);
-            $persistenceManager->persistAll();
+            return new ForwardResponse('entryNotFound');
         }
+
+        $entry->setHidden(false);
+        // the links in the moderation mail are single-use
+        $entry->setActionKey('');
+        $this->entryRepository->update($entry);
+        $persistenceManager = GeneralUtility::makeInstance(PersistenceManager::class);
+        $persistenceManager->persistAll();
 
         return $this->htmlResponse();
     }

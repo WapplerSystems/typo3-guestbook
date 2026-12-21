@@ -11,6 +11,11 @@ class Entry extends AbstractEntity
 {
 
     /**
+     * Websites are only accepted and linked if they are absolute http(s) URLs
+     */
+    public const WEBSITE_PATTERN = '~^https?://[^\s/?#]+[^\s]*$~iD';
+
+    /**
      * name
      *
      * @var string
@@ -190,5 +195,29 @@ class Entry extends AbstractEntity
     public function setHidden($hidden)
     {
         $this->hidden = $hidden;
+    }
+
+    /**
+     * Key of the confirm/decline links in the moderation mail, emptied once the entry is confirmed
+     */
+    protected string $actionKey = '';
+
+    public function getActionKey(): string
+    {
+        return $this->actionKey;
+    }
+
+    public function setActionKey(string $actionKey): void
+    {
+        $this->actionKey = $actionKey;
+    }
+
+    /**
+     * Returns the website if it is an http(s) URL, otherwise an empty string
+     */
+    public function getWebsiteUrl(): string
+    {
+        $website = trim($this->website);
+        return preg_match(self::WEBSITE_PATTERN, $website) === 1 ? $website : '';
     }
 }

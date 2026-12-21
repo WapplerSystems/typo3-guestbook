@@ -9,6 +9,7 @@ use TYPO3\CMS\Core\Utility\MailUtility;
 use TYPO3\CMS\Extbase\Mvc\Web\Routing\UriBuilder;
 use TYPO3\CMS\Extbase\Validation\Validator\EmailAddressValidator;
 use TYPO3\CMS\Extbase\Validation\Validator\NotEmptyValidator;
+use TYPO3\CMS\Extbase\Validation\Validator\RegularExpressionValidator;
 use TYPO3\CMS\Extbase\Validation\Validator\StringLengthValidator;
 use TYPO3\CMS\Form\Domain\Configuration\ConfigurationService;
 use TYPO3\CMS\Form\Domain\Factory\AbstractFormFactory;
@@ -17,6 +18,7 @@ use TYPO3\CMS\Form\Domain\Model\FormElements\GenericFormElement;
 use TYPO3\CMS\Form\Domain\Model\FormElements\GridRow;
 use TYPO3\CMS\Form\Domain\Model\FormElements\Section;
 use TYPO3\CMS\Form\Domain\Renderer\FluidFormRenderer;
+use WapplerSystems\WsGuestbook\Domain\Model\Entry;
 use WapplerSystems\WsGuestbook\Exception\MissingConfigurationException;
 
 class GuestbookFormFactory extends AbstractFormFactory
@@ -206,6 +208,9 @@ class GuestbookFormFactory extends AbstractFormFactory
             $stringLengthValidator = GeneralUtility::makeInstance(StringLengthValidator::class);
             $stringLengthValidator->setOptions(['maximum' => 200]);
             $element->addValidator($stringLengthValidator);
+            $websiteValidator = GeneralUtility::makeInstance(RegularExpressionValidator::class);
+            $websiteValidator->setOptions(['regularExpression' => Entry::WEBSITE_PATTERN]);
+            $element->addValidator($websiteValidator);
             if ($configuration['fields']['website']['mandatory'] === '1') {
                 $element->addValidator(new NotEmptyValidator());
             }
