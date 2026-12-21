@@ -98,7 +98,7 @@ class GuestbookController extends AbstractController
      * @return ResponseInterface
      * @throws IllegalObjectTypeException
      */
-    public function declineAction(string $action_key): ResponseInterface
+    public function declineAction(string $action_key = ''): ResponseInterface
     {
         $entry = $this->entryRepository->findOneByActionKey($action_key);
 
@@ -120,7 +120,7 @@ class GuestbookController extends AbstractController
      * @throws IllegalObjectTypeException
      * @throws UnknownObjectException
      */
-    public function confirmAction(string $action_key): ResponseInterface
+    public function confirmAction(string $action_key = ''): ResponseInterface
     {
         $entry = $this->entryRepository->findOneByActionKey($action_key);
 
@@ -129,6 +129,8 @@ class GuestbookController extends AbstractController
         }
 
         $entry->setHidden(false);
+        // the links in the moderation mail are single-use
+        $entry->setActionKey('');
         $this->entryRepository->update($entry);
         $this->persistenceManager->persistAll();
         $this->cacheManager->flushCachesInGroupByTags('pages', [self::CACHE_TAG]);

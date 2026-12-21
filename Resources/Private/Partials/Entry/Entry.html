@@ -1,9 +1,10 @@
 <f:section name="Default">
     <div class="card mb-4">
         <div class="card-header">
-            <f:if condition="{entry.website}">
+            <f:comment>websiteUrl is empty unless the stored website is an http(s) URL</f:comment>
+            <f:if condition="{entry.websiteUrl}">
                 <f:then>
-                    <a class="float-start" target="_blank" href="{entry.website}">
+                    <a class="float-start" target="_blank" rel="noopener nofollow ugc" href="{entry.websiteUrl}">
                         <f:render section="Header" arguments="{_all}"/>
                     </a>
                 </f:then>

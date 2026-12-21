@@ -49,7 +49,7 @@
 
     <formvh:renderFormValue renderable="{form.formDefinition.elements.message}" as="formValue">
         <f:if condition="{formValue.processedValue}">
-            <p>{formValue.processedValue -> f:format.raw()}</p>
+            <p>{formValue.processedValue -> f:format.htmlspecialchars() -> f:format.nl2br()}</p>
         </f:if>
     </formvh:renderFormValue>
 
