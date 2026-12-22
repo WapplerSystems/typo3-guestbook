@@ -179,7 +179,7 @@ class Entry extends AbstractEntity
     }
 
     /**
-     * @return int $hidden
+     * @return bool $hidden
      */
     public function getHidden()
     {
@@ -189,7 +189,7 @@ class Entry extends AbstractEntity
     /**
      * Sets the name
      *
-     * @param int $hidden
+     * @param bool $hidden
      * @return void
      */
     public function setHidden($hidden)

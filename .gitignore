@@ -1,1 +1,4 @@
-.git
+/.Build/
+/.cache/
+/composer.lock
+/var/
